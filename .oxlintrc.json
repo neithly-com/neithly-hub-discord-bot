@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "unicorn", "oxc", "vitest"],
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    // reflect-metadata is a polyfill: importing it is using it.
+    "import/no-unassigned-import": ["error", { "allow": ["reflect-metadata"] }],
+    "typescript/no-extraneous-class": [
+      "error",
+      // NestJS modules are classes that only carry a decorator.
+      { "allowWithDecorator": true }
+    ],
+    "vitest/no-disabled-tests": "error",
+    "vitest/no-focused-tests": "error",
+    "vitest/expect-expect": "error",
+    "vitest/require-to-throw-message": "error"
+  }
+}

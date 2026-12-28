@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+
+# necord only prints a message after install.
+allowBuilds:
+  necord: false
