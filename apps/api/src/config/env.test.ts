@@ -27,6 +27,14 @@ describe('parseEnv', () => {
     expect(messageFor({ ...VALID, DISCORD_TOKEN: '' })).toContain('DISCORD_TOKEN');
   });
 
+  it.each(['1'.repeat(17), '1'.repeat(20)])('accepts a server id of %j', (id) => {
+    expect(parseEnv({ ...VALID, DISCORD_GUILD_ID: id }).DISCORD_GUILD_ID).toBe(id);
+  });
+
+  it.each(['1'.repeat(16), '1'.repeat(21)])('refuses a server id of %j', (id) => {
+    expect(messageFor({ ...VALID, DISCORD_GUILD_ID: id })).toContain('DISCORD_GUILD_ID');
+  });
+
   it.each(['my-server', '1234', '123456789012345678 '])(
     'refuses %j as a server id without printing it or the token',
     (id) => {
