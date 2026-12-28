@@ -1,6 +1,6 @@
 # 0001. Monorepo and bot foundation
 
-- Status: accepted (stack approved by the owner on 2026-12-28; the tooling choices marked "proposed" await his approval)
+- Status: accepted (approved by the owner on 2026-12-28)
 - Date: 2026-12-28
 
 ## Context
@@ -10,6 +10,19 @@ The Discord bot of the Neithly Hub server is the first part of a larger system: 
 ## Decision
 
 **Structure.** A pnpm workspace. `apps/api` is one NestJS application that holds the bot (Necord, on top of discord.js) and, later, the HTTP API. `apps/worker`, `apps/web` and `packages/*` are created when they have code. Turborepo comes with the second app, the database with step 2.
+
+```mermaid
+flowchart LR
+  discord[Discord] <--> api
+  subgraph workspace[pnpm workspace]
+    subgraph apps_api[apps/api: one NestJS application]
+      api[Bot, with Necord]
+      http[HTTP API, later]
+    end
+    worker[apps/worker, later]
+    web[apps/web, later]
+  end
+```
 
 **No HTTP server yet.** The bot starts with `NestFactory.createApplicationContext`. The switch to an HTTP application comes with the first endpoint.
 
@@ -27,15 +40,15 @@ The Discord bot of the Neithly Hub server is the first part of a larger system: 
 
 **Latency.** `/ping` measures the time Discord takes to acknowledge the reply, on the local clock. `client.ws.ping` was rejected: it is -1 until the first heartbeat. The interaction's timestamp was rejected: it depends on the PC clock being exact.
 
-**Checks (proposed).** oxfmt, oxlint (type-aware), Vitest and Zod. `pnpm check` runs format, lint, types and tests; the CI runs that same command.
+**Checks.** oxfmt, oxlint (type-aware), Vitest and Zod. `pnpm check` runs format, lint, types and tests; the CI runs that same command.
 
 ## Options considered
 
-| Option | For | Against |
-| --- | --- | --- |
-| **`tsc`, then Node (chosen)** | No extra tool; types checked and metadata emitted by the same compiler | A build before each start |
-| Nest CLI | Generators, watch mode | Brings its own TypeScript 6 and many packages, for one command |
-| Node's type stripping, or `tsx` | No build | Neither emits the decorator metadata that injection needs |
+| Option                          | For                                                                    | Against                                                        |
+| ------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **`tsc`, then Node (chosen)**   | No extra tool; types checked and metadata emitted by the same compiler | A build before each start                                      |
+| Nest CLI                        | Generators, watch mode                                                 | Brings its own TypeScript 6 and many packages, for one command |
+| Node's type stripping, or `tsx` | No build                                                               | Neither emits the decorator metadata that injection needs      |
 
 A plain discord.js bot would be smaller today, but the API would then need a second structure to share its code with.
 
