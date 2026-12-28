@@ -3,6 +3,7 @@ import { GatewayIntentBits } from 'discord.js';
 import { NecordModule } from 'necord';
 
 import { parseEnv } from '#src/config/env';
+import { ClientErrorLogger } from '#src/discord/client-error.logger';
 import { PingCommand } from '#src/ping/ping.command';
 
 /** The root module: the Discord connection and its commands. */
@@ -20,6 +21,6 @@ import { PingCommand } from '#src/ping/ping.command';
       },
     }),
   ],
-  providers: [PingCommand],
+  providers: [ClientErrorLogger, PingCommand],
 })
 export class AppModule {}

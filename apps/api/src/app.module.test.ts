@@ -1,4 +1,4 @@
-import type { INestApplicationContext } from '@nestjs/common';
+import { type INestApplicationContext, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Client, GatewayIntentBits } from 'discord.js';
 import { SlashCommandsService } from 'necord';
@@ -35,6 +35,19 @@ describe('AppModule', () => {
     expect(app.get(Client).options.intents.bitfield).toBe(GatewayIntentBits.Guilds);
     const ping = app.get(SlashCommandsService).get('ping');
     expect(ping?.getGuilds()).toEqual([GUILD_ID]);
+  });
+
+  it('logs a Discord client error instead of stopping', async () => {
+    vi.stubEnv('DISCORD_TOKEN', 'fake-token');
+    vi.stubEnv('DISCORD_GUILD_ID', GUILD_ID);
+    vi.spyOn(Client.prototype, 'login').mockResolvedValue('fake-token');
+    const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    app = await start();
+
+    // Without a listener, `emit('error')` throws and Node stops the process.
+    app.get(Client).emit('error', new Error('Unknown interaction'));
+
+    expect(log).toHaveBeenCalledExactlyOnceWith('Unknown interaction', expect.any(String));
   });
 
   it('does not log in when the configuration is incomplete', async () => {

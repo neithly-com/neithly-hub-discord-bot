@@ -53,12 +53,12 @@ After pulling new code, run `pnpm install`, then `pnpm start` again.
 
 ## If it does not start
 
-| The log says                               | What to do                                                       |
-| ------------------------------------------ | ---------------------------------------------------------------- |
-| `.env: not found`                          | Create `apps/api/.env` (step 3).                                 |
-| `Missing or invalid environment variables` | Fix the variables it names in `apps/api/.env`.                   |
-| `An invalid token was provided`            | Reset the token and paste the new one.                           |
-| `Failed to register application commands`  | Check the server id, and that the bot was invited with step 2.4. |
+| The log says                               | What to do                                                   |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `.env: not found`                          | Create `apps/api/.env` (step 3).                             |
+| `Missing or invalid environment variables` | Fix the variables it names in `apps/api/.env`.               |
+| `An invalid token was provided`            | Reset the token and paste the new one.                       |
+| `Failed to register application commands`  | Check the server id and the invite (step 2.4), then restart. |
 
 ## Development
 
